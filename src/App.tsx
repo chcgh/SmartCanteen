@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { BrowserRouter as Router, Routes, Route, useNavigate, useLocation } from 'react-router-dom'
-import { Layout, Menu, Button, Dropdown, Avatar, Space, message } from 'antd'
+import { Layout, Menu, Button, Dropdown, Avatar, Space, message, Modal, Descriptions, Form, Input, Select, Switch, Row, Col } from 'antd'
 import {
   MenuFoldOutlined,
   MenuUnfoldOutlined,
@@ -29,8 +29,11 @@ const { Header, Sider, Content } = Layout
 const MainLayout: React.FC = () => {
   const [collapsed, setCollapsed] = useState(false)
   const [openKeys, setOpenKeys] = useState<string[]>([])
+  const [profileModalVisible, setProfileModalVisible] = useState(false)
+  const [settingsModalVisible, setSettingsModalVisible] = useState(false)
   const navigate = useNavigate()
   const location = useLocation()
+  const [form] = Form.useForm()
 
   // 菜单配置
   const menuItems: MenuProps['items'] = [
@@ -63,6 +66,34 @@ const MainLayout: React.FC = () => {
     },
   ]
 
+  // 模拟用户数据
+  const currentUser = {
+    id: 'U001',
+    userName: '管理员',
+    email: 'admin@smartcanteen.com',
+    phone: '138****8888',
+    role: '超级管理员',
+    department: '系统管理部',
+    createTime: '2024-01-01 10:00:00',
+    lastLogin: '2024-01-30 14:30:00'
+  }
+
+  // 处理菜单点击事件
+  const handleMenuClick = ({ key }: { key: string }) => {
+    switch (key) {
+      case 'profile':
+        setProfileModalVisible(true)
+        break
+      case 'settings':
+        setSettingsModalVisible(true)
+        break
+      case 'logout':
+        message.success('退出登录成功')
+        navigate('/login')
+        break
+    }
+  }
+
   // 用户下拉菜单
   const userMenuItems: MenuProps['items'] = [
     {
@@ -82,10 +113,6 @@ const MainLayout: React.FC = () => {
       key: 'logout',
       icon: <LogoutOutlined />,
       label: '退出登录',
-      onClick: () => {
-        message.success('退出登录成功')
-        navigate('/login')
-      },
     },
   ]
 
@@ -177,7 +204,10 @@ const MainLayout: React.FC = () => {
               icon={<BellOutlined />} 
               style={{ fontSize: '16px' }}
             />
-            <Dropdown menu={{ items: userMenuItems }} placement="bottomRight">
+            <Dropdown 
+              menu={{ items: userMenuItems, onClick: handleMenuClick }} 
+              placement="bottomRight"
+            >
               <Space style={{ cursor: 'pointer' }}>
                 <Avatar size={32} icon={<UserOutlined />} />
                 <span style={{ color: '#262626' }}>管理员</span>
@@ -202,6 +232,113 @@ const MainLayout: React.FC = () => {
           </Routes>
         </Content>
       </Layout>
+
+      {/* 个人信息模态框 */}
+      <Modal
+        title="个人信息"
+        open={profileModalVisible}
+        onCancel={() => setProfileModalVisible(false)}
+        footer={[
+          <Button key="close" onClick={() => setProfileModalVisible(false)}>
+            关闭
+          </Button>
+        ]}
+        width={600}
+      >
+        <Descriptions column={2} bordered>
+          <Descriptions.Item label="用户ID">{currentUser.id}</Descriptions.Item>
+          <Descriptions.Item label="用户名">{currentUser.userName}</Descriptions.Item>
+          <Descriptions.Item label="邮箱">{currentUser.email}</Descriptions.Item>
+          <Descriptions.Item label="手机号">{currentUser.phone}</Descriptions.Item>
+          <Descriptions.Item label="角色">{currentUser.role}</Descriptions.Item>
+          <Descriptions.Item label="部门">{currentUser.department}</Descriptions.Item>
+          <Descriptions.Item label="创建时间">{currentUser.createTime}</Descriptions.Item>
+          <Descriptions.Item label="最后登录">{currentUser.lastLogin}</Descriptions.Item>
+        </Descriptions>
+      </Modal>
+
+      {/* 系统设置模态框 */}
+      <Modal
+        title="系统设置"
+        open={settingsModalVisible}
+        onCancel={() => setSettingsModalVisible(false)}
+        onOk={() => {
+          form.validateFields().then(() => {
+            message.success('设置保存成功！')
+            setSettingsModalVisible(false)
+          })
+        }}
+        width={700}
+      >
+        <Form
+          form={form}
+          layout="vertical"
+          initialValues={{
+            theme: 'light',
+            language: 'zh-CN',
+            autoSave: true,
+            notifications: true,
+            pageSize: 10
+          }}
+        >
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item
+                name="theme"
+                label="主题设置"
+              >
+                <Select>
+                  <Select.Option value="light">浅色主题</Select.Option>
+                  <Select.Option value="dark">深色主题</Select.Option>
+                </Select>
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                name="language"
+                label="语言设置"
+              >
+                <Select>
+                  <Select.Option value="zh-CN">简体中文</Select.Option>
+                  <Select.Option value="en-US">English</Select.Option>
+                </Select>
+              </Form.Item>
+            </Col>
+          </Row>
+          
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item
+                name="pageSize"
+                label="每页显示条数"
+              >
+                <Select>
+                  <Select.Option value={10}>10条/页</Select.Option>
+                  <Select.Option value={20}>20条/页</Select.Option>
+                  <Select.Option value={50}>50条/页</Select.Option>
+                </Select>
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item
+                name="autoSave"
+                label="自动保存"
+                valuePropName="checked"
+              >
+                <Switch />
+              </Form.Item>
+            </Col>
+          </Row>
+          
+          <Form.Item
+            name="notifications"
+            label="消息通知"
+            valuePropName="checked"
+          >
+            <Switch />
+          </Form.Item>
+        </Form>
+      </Modal>
     </Layout>
   )
 }

@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import {
   Card,
   Table,
@@ -56,7 +56,7 @@ const PermissionManagement: React.FC = () => {
   const [isDetailModalVisible, setIsDetailModalVisible] = useState(false)
   const [editingPermission, setEditingPermission] = useState<Permission | null>(null)
   const [selectedPermission, setSelectedPermission] = useState<Permission | null>(null)
-  const [expandedKeys, setExpandedKeys] = useState<React.Key[]>(['system', 'canteen', 'order', 'finance', 'analytics'])
+  const [expandedKeys, setExpandedKeys] = useState<React.Key[]>([])
   const [form] = Form.useForm()
 
   // 模拟权限数据
@@ -287,10 +287,10 @@ const PermissionManagement: React.FC = () => {
             {permission.type === 'menu' && permission.parentId !== null && <FileOutlined />}
             {permission.type === 'button' && <SafetyOutlined />}
             <span>{permission.permissionName}</span>
-            <Tag size="small" color={permission.type === 'menu' ? 'blue' : permission.type === 'button' ? 'green' : 'orange'}>
+            <Tag color={permission.type === 'menu' ? 'blue' : permission.type === 'button' ? 'green' : 'orange'}>
               {permission.type === 'menu' ? '菜单' : permission.type === 'button' ? '按钮' : 'API'}
             </Tag>
-            <Tag size="small" color={permission.status === 'active' ? 'success' : 'error'}>
+            <Tag color={permission.status === 'active' ? 'success' : 'error'}>
               {permission.status === 'active' ? '启用' : '禁用'}
             </Tag>
           </Space>
@@ -315,6 +315,12 @@ const PermissionManagement: React.FC = () => {
 
     return tree
   }
+
+  // 初始化展开所有节点
+  useEffect(() => {
+    const allKeys = permissions.map(permission => permission.id)
+    setExpandedKeys(allKeys)
+  }, [permissions])
 
   // 表格列配置
   const columns: ColumnsType<Permission> = [
@@ -598,18 +604,19 @@ const PermissionManagement: React.FC = () => {
               background: '#ffffff',
               borderRadius: '8px',
               boxShadow: '0 1px 4px rgba(0,21,41,.08)',
-              border: '1px solid #f0f0f0'
+              border: '1px solid #f0f0f0',
+              height: '680px'
             }}
+            bodyStyle={{ height: '600px', overflowY: 'auto', padding: '16px' }}
           >
-            <div style={{ maxHeight: '600px', overflowY: 'auto' }}>
-              <Tree
-                treeData={buildTreeData(permissions)}
-                expandedKeys={expandedKeys}
-                onExpand={setExpandedKeys}
-                showLine
-                showIcon={false}
-              />
-            </div>
+            <Tree
+              treeData={buildTreeData(permissions)}
+              expandedKeys={expandedKeys}
+              onExpand={setExpandedKeys}
+              defaultExpandAll
+              showLine
+              showIcon={false}
+            />
           </Card>
         </Col>
 
@@ -621,7 +628,8 @@ const PermissionManagement: React.FC = () => {
               background: '#ffffff',
               borderRadius: '8px',
               boxShadow: '0 1px 4px rgba(0,21,41,.08)',
-              border: '1px solid #f0f0f0'
+              border: '1px solid #f0f0f0',
+              height: '680px'
             }}
           >
             <Table
@@ -636,7 +644,7 @@ const PermissionManagement: React.FC = () => {
                 defaultPageSize: 10,
                 pageSizeOptions: ['10', '20', '50', '100']
               }}
-              scroll={{ x: 'max-content' }}
+              scroll={{ x: 'max-content', y: 600 }}
               size="small"
             />
           </Card>
