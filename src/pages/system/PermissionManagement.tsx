@@ -607,7 +607,7 @@ const PermissionManagement: React.FC = () => {
               border: '1px solid #f0f0f0',
               height: '680px'
             }}
-            bodyStyle={{ height: '600px', overflowY: 'auto', padding: '16px' }}
+            styles={{ body: { height: '600px', overflowY: 'auto', padding: '16px' } }}
           >
             <Tree
               treeData={buildTreeData(permissions)}
